@@ -16,7 +16,7 @@ async def fetch_static(url: str) -> Optional[str]:
             return response.text
     except httpx.HTTPStatusError:
         return None
-    except Exception:
+    except httpx.RequestError:
         return None
 
 

@@ -44,3 +44,9 @@ async def test_fetch_uses_static_by_default():
     from app.crawler.fetcher import fetch
     result = await fetch("https://example.com/", js_render=False)
     assert result == "<html>Static</html>"
+
+
+async def test_fetch_js_raises_not_implemented():
+    from app.crawler.fetcher import fetch
+    with pytest.raises(NotImplementedError):
+        await fetch("https://example.com/", js_render=True)
