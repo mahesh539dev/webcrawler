@@ -21,7 +21,7 @@ async def get_robots_parser(base_url: str) -> RobotFileParser:
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.get(robots_url)
             parser.parse(response.text.splitlines())
-    except Exception:
+    except (httpx.ConnectError, httpx.TimeoutException, httpx.RequestError, OSError):
         # Unreachable robots.txt → mark as checked so can_fetch() allows all
         parser.modified()
 
