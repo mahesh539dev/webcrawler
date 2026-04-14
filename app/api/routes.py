@@ -39,8 +39,7 @@ async def submit_crawl(request: CrawlRequest) -> CrawlResponse:
     db = await _get_db()
     await create_job(db, job_id, str(request.url), request.model_dump(mode="json"))
 
-    loop = asyncio.get_event_loop()
-    loop.create_task(run_crawl(job_id, request, db_override=_db_override))
+    asyncio.create_task(run_crawl(job_id, request, db_override=_db_override))
 
     return CrawlResponse(job_id=job_id, status=JobStatus.queued)
 
