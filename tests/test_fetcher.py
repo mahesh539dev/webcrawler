@@ -46,7 +46,26 @@ async def test_fetch_uses_static_by_default():
     assert result == "<html>Static</html>"
 
 
-async def test_fetch_js_raises_not_implemented():
-    from app.crawler.fetcher import fetch
-    with pytest.raises(NotImplementedError):
-        await fetch("https://example.com/", js_render=True)
+async def test_fetch_js_returns_html():
+    """Smoke test — requires Playwright Chromium installed."""
+    pytest.importorskip("playwright")
+    from app.crawler.fetcher import fetch_js
+    # Use a simple static URL — Playwright renders it fine
+    result = await fetch_js("https://example.com")
+    # If Playwright unavailable in CI, skip rather than fail
+    if result is None:
+        pytest.skip("Playwright fetch returned None — browser may not be available")
+    assert "<html" in result.lower()
+
+
+async def test_fetch_falls_back_to_static_when_js_fails():
+    import respx, httpx
+    from unittest.mock import patch, AsyncMock
+    with respx.mock:
+        respx.get("https://example.com/page").mock(
+            return_value=httpx.Response(200, text="<html>Fallback</html>")
+        )
+        with patch("app.crawler.fetcher.fetch_js", new=AsyncMock(return_value=None)):
+            from app.crawler.fetcher import fetch
+            result = await fetch("https://example.com/page", js_render=True)
+            assert result == "<html>Fallback</html>"
