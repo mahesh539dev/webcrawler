@@ -59,7 +59,6 @@ async def test_fetch_js_returns_html():
 
 
 async def test_fetch_falls_back_to_static_when_js_fails():
-    import respx, httpx
     from unittest.mock import patch, AsyncMock
     with respx.mock:
         respx.get("https://example.com/page").mock(
