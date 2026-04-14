@@ -28,19 +28,19 @@ async def send_webhook(
         error=error,
     )
 
-    for attempt, delay in enumerate(_RETRY_DELAYS, start=1):
-        try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        for attempt, delay in enumerate(_RETRY_DELAYS, start=1):
+            try:
                 response = await client.post(
                     callback_url, json=payload.model_dump()
                 )
                 response.raise_for_status()
                 logger.info("Webhook delivered for job %s", job_id)
                 return
-        except Exception as exc:
-            logger.warning("Webhook attempt %d/%d failed for %s: %s",
-                           attempt, MAX_RETRIES, job_id, exc)
-            if attempt < MAX_RETRIES:
-                await asyncio.sleep(delay)
+            except Exception as exc:
+                logger.warning("Webhook attempt %d/%d failed for %s: %s",
+                               attempt, MAX_RETRIES, job_id, exc)
+                if attempt < MAX_RETRIES:
+                    await asyncio.sleep(delay)
 
     raise Exception(f"Webhook failed after {MAX_RETRIES} retries for job {job_id}")
